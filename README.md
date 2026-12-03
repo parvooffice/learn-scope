@@ -47,18 +47,19 @@ docker build -t learnscope .
 docker run -p 8080:8080 learnscope
 ```
 
-### Hosting (Render, free)
+### Hosting on Vercel
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/parvooffice/learn-scope)
+The repo deploys to Vercel as a Python (ASGI) app: [`learnscope/vercel.py`](learnscope/vercel.py) is the entrypoint
+(set in `pyproject.toml`), and `vercel.json` selects the FastAPI preset with Fluid compute, which provides the websocket.
+Import the repo in Vercel (or push to a connected project); no environment variables are needed.
 
-LearnScope is a stateful Python server (training runs on background threads and the browser talks to it over a
-websocket), so it needs a host that keeps a Python process running, not a static-file or serverless host. The button
-above reads [render.yaml](render.yaml); sign in with GitHub and apply.
+Limits to know about:
 
-The free plan is small (0.1 CPU, 512 MB) and sleeps after 15 idle minutes, so the first visit takes about a minute
-and training is much slower there than on a laptop. `render.yaml` therefore redraws less often and pauses each run
-after 3 minutes (press Play to continue). Both limits are environment variables and are off when running locally:
-`LEARNSCOPE_MAX_TRAIN_SECONDS`, `LEARNSCOPE_UI_SLOWDOWN`.
+- Training runs in the memory of one server instance. Vercel does not guarantee that a returning connection reaches
+  the same instance; if it does not, the page reloads and the run starts again.
+- A websocket is cut after 300 s (Hobby plan), so each run pauses itself after 4 minutes (press Play to continue).
+- It suits a demo with a few viewers, not heavy traffic. For that, run it on any host that keeps one Python process
+  alive: `python -m learnscope` with `HOST=0.0.0.0`, or the Dockerfile.
 
 ## Architecture in one picture
 

@@ -1,0 +1,8 @@
+.venv
+tests
+docs
+resume
+Dockerfile
+__pycache__
+.pytest_cache
+.nicegui

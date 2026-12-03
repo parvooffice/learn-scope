@@ -9,13 +9,16 @@ description = "Watch a neural network learn, live: a pure-Python engine (NumPy) 
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-dependencies = ["numpy>=1.24", "nicegui>=3.0", "plotly>=5.20"]
+dependencies = ["numpy>=1.24", "nicegui>=3.0", "plotly>=5.20", "fastapi>=0.115"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.4"]
 
 [project.scripts]
 learnscope = "learnscope.app:main"
+
+[tool.vercel]
+entrypoint = "learnscope.vercel:app"
 
 [tool.setuptools]
 packages = ["learnscope", "learnscope.doctor", "learnscope.mnist", "learnscope.ui"]
