@@ -12,10 +12,19 @@ concurrent.futures.ProcessPoolExecutor = no_shared_memory
 
 from starlette.testclient import TestClient
 from learnscope.vercel import app
+from nicegui import dependencies
 
+def registered():
+    names = ("js_components", "vue_components", "libraries", "esm_modules", "resources")
+    return {(name, key) for name in names for key in getattr(dependencies, name, {})}
+
+at_start = registered()
 with TestClient(app) as client:  # entering runs the ASGI start-up
     for path in ("/", "/playground", "/compare", "/backprop", "/mnist", "/about"):
         assert client.get(path).status_code == 200, path
+# another instance, which never built a page, must still be able to serve every file a page refers to
+late = registered() - at_start
+assert not late, f"registered only while building pages: {late}"
 print("served")
 """
 
