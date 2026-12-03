@@ -6,4 +6,5 @@
 - Added **time travel** (bounded snapshot history with memory-aware thinning, 150 MB cap) so every view re-renders exactly as the network was at any recorded step.
 - Wrote a **CNN in NumPy** (im2col convolution, max-pool, softmax cross-entropy, Adam; 5,386 parameters) reaching **96.9% test accuracy** on a 10k-image MNIST subset at ~1,350 img/s on a laptop CPU, with filter / feature-map views, a confusion matrix and a draw-a-digit pad.
 - Found and fixed a performance bug by measuring: building validated Plotly figures starved the training thread (25 steps/s); switching to plain dict figures and in-place updates gave a ~3.4× speed-up, now guarded by a test.
+- Deployed the Python app on **Vercel** (ASGI + WebSockets); traced a start-up crash to a process pool that cannot be created on serverless hosts, and blank pages to per-instance component registration, and fixed both with regression tests. Live: <https://watch-it-learn-vclq.vercel.app>
 - Tooling: **117 pytest tests**, ruff, GitHub Actions CI on three Python versions, Dockerfile.

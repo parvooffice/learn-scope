@@ -8,6 +8,7 @@ It is written in **Python**. The engine (autograd, backprop, optimizers, a convo
 hand-written with **NumPy**, with no PyTorch or TensorFlow. The web UI is served from Python by **NiceGUI** with
 **Plotly** charts.
 
+- **Live demo:** <https://watch-it-learn-vclq.vercel.app>
 - **GIF / video:** _record the 2-minute script in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) and drop a GIF here_
 
 ## What is in it
@@ -93,6 +94,9 @@ A UI refresh set (all charts of a playground tick) is guarded by a test at under
 **Seed sensitivity.** A 2-layer tanh network on a spiral is sensitive to its random initialisation: the default seed (3)
 learns reliably, while for example seed 7 sits on a plateau (loss about 0.66) for thousands of steps. This is
 real behaviour of the model, not a bug, and exactly the kind of thing the Doctor and the Compare page are for.
+
+On the live Vercel deployment (one viewer, measured in the browser) the playground ran at about 120 steps/s and the
+MNIST CNN at about 530 images/s, reaching 91.6% test accuracy after about one epoch.
 
 ## Tests
 
