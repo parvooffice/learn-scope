@@ -37,7 +37,7 @@ Settings through environment variables: `PORT` (default 8080), `HOST` (default `
 network) and `LEARNSCOPE_SECRET` (session secret; random per start if unset).
 
 ```bash
-python -m pytest                # the whole test suite (116 tests, about 15 s)
+python -m pytest                # the whole test suite (117 tests, about 20 s)
 ```
 
 ### Docker
@@ -96,7 +96,7 @@ real behaviour of the model, not a bug, and exactly the kind of thing the Doctor
 
 ## Tests
 
-`python -m pytest` runs 116 tests:
+`python -m pytest` runs 117 tests:
 
 - the scalar autograd engine against analytic derivatives and central differences (< 1e-6);
 - the NumPy MLP gradients against finite differences, optimizers, activations and the engine's determinism;
