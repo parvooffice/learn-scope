@@ -23,13 +23,37 @@ except BaseException:
 
 
 async def app(scope, receive, send):
+    if scope["type"] == "lifespan":
+        state = {"started": False}
+
+        async def guarded_send(message):
+            if message["type"] == "lifespan.startup.failed":
+                _errors.append("startup failed:
+" + str(message.get("message"))[-3000:])
+                message = {"type": "lifespan.startup.complete"}
+            state["started"] = True
+            await send(message)
+
+        try:
+            await _real(scope, receive, guarded_send)
+        except BaseException:
+            _errors.append("lifespan raised:
+" + traceback.format_exc()[-3000:])
+            if not state["started"]:
+                await send({"type": "lifespan.startup.complete"})
+        return
     if scope["type"] == "http" and scope["path"] == "/__diag":
-        body = "\n---\n".join(_errors).encode()
+        body = "
+---
+".join(_errors).encode()
         await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/plain")]})
         await send({"type": "http.response.body", "body": body})
         return
     try:
         await _real(scope, receive, send)
     except BaseException:
-        _errors.append(f"{scope['type']} {scope.get('path')}\n" + traceback.format_exc()[-3000:])
-        raise
+        _errors.append(f"{scope['type']} {scope.get('path')}
+" + traceback.format_exc()[-3000:])
+        body = _errors[-1].encode()
+        await send({"type": "http.response.start", "status": 500, "headers": [(b"content-type", b"text/plain")]})
+        await send({"type": "http.response.body", "body": body})
