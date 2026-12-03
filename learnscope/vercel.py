@@ -1,38 +1,35 @@
-"""ASGI entrypoint for Vercel (works with any ASGI server: `uvicorn learnscope.vercel:app`).
+"""TEMPORARY diagnostic entrypoint: shows why the app fails to start on Vercel. Reverted right after."""
 
-Vercel runs the app as a function with Fluid compute. What that changes compared to `python -m learnscope`:
-  * only /tmp is writable, so NiceGUI's storage goes there;
-  * a websocket is cut after 300 s, so runs pause a bit earlier and a page may rejoin for 30 s;
-  * Socket.IO must use a real websocket: long-polling requests could land on different instances.
-"""
+import traceback
 
-from __future__ import annotations
+_errors: list[str] = []
+_real = None
+try:
+    import os
+    import sys
+    import tempfile
 
-import os
-import secrets
-import sys
-import tempfile
+    os.environ.setdefault("NICEGUI_STORAGE_PATH", os.path.join(tempfile.gettempdir(), ".nicegui"))
+    from fastapi import FastAPI
+    from nicegui import ui
 
-# both must be set before NiceGUI is imported / a run starts
-os.environ.setdefault("NICEGUI_STORAGE_PATH", os.path.join(tempfile.gettempdir(), ".nicegui"))
-os.environ.setdefault("LEARNSCOPE_MAX_TRAIN_SECONDS", "240")
+    from learnscope import app as _pages  # noqa: F401
 
-from fastapi import FastAPI  # noqa: E402
-from nicegui import app as nicegui_app  # noqa: E402
-from nicegui import ui  # noqa: E402
+    _real = FastAPI()
+    ui.run_with(_real, title="LearnScope", storage_secret=os.urandom(16).hex(), show_welcome_message=False)
+    _errors.append(f"import ok, python {sys.version}")
+except BaseException:
+    _errors.append(traceback.format_exc()[-4000:])
 
-from . import app as _pages  # noqa: E402, F401  (importing registers the routes)
 
-sys.setswitchinterval(0.001)
-nicegui_app.config.socket_io_js_transports = ["websocket"]
-
-app = FastAPI()
-ui.run_with(
-    app,
-    title="LearnScope: watch a neural network learn",
-    favicon="🧠",
-    dark=True,
-    reconnect_timeout=30.0,
-    storage_secret=os.environ.get("LEARNSCOPE_SECRET") or secrets.token_hex(16),
-    show_welcome_message=False,
-)
+async def app(scope, receive, send):
+    if scope["type"] == "http" and scope["path"] == "/__diag":
+        body = "\n---\n".join(_errors).encode()
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/plain")]})
+        await send({"type": "http.response.body", "body": body})
+        return
+    try:
+        await _real(scope, receive, send)
+    except BaseException:
+        _errors.append(f"{scope['type']} {scope.get('path')}\n" + traceback.format_exc()[-3000:])
+        raise
