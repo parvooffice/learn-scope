@@ -16,6 +16,7 @@ import numpy as np
 from .config import DEFAULT_CONFIG, LIVE_KEYS, PlaygroundConfig
 from .datasets import Dataset, generate_dataset, split_dataset
 from .doctor import Diagnosis, DoctorContext, Fix, diagnose
+from .limits import max_train_seconds
 from .snapshots import HistoryBuffer, Snapshot, snapshot_bytes
 from .trainer import Trainer
 
@@ -204,7 +205,11 @@ class Run:
         self.diagnoses = diagnose(DoctorContext(self.history.to_list(), self.config))
 
     def _loop(self) -> None:
+        deadline = time.monotonic() + max_train_seconds()
         while not self._stop.is_set():
+            if time.monotonic() >= deadline:
+                self._stop.set()
+                break
             t0 = time.perf_counter()
             try:
                 with self.lock:

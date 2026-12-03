@@ -7,12 +7,13 @@ from types import SimpleNamespace
 import numpy as np
 from nicegui import ui
 
+from ..limits import refresh_seconds
 from ..mnist.data import load_mnist
 from ..mnist.draw import CANVAS, stroke, to_mnist
 from ..mnist.trainer import MODEL_LABELS, MnistConfig, MnistRun
 from ..png import data_uri, upscale
 from . import charts
-from .components import Panel, fmt_lr, frame, lr_to_slider, slider_row, slider_to_lr, stat_tile
+from .components import Panel, bind_runs, fmt_lr, frame, lr_to_slider, slider_row, slider_to_lr, stat_tile
 
 EMPTY = {"data": [], "layout": {}}
 SPEEDS = {1: "1×", 4: "4×", 16: "16×"}
@@ -37,7 +38,7 @@ def probs_figure(probs: np.ndarray, truth: int | None, dark: bool) -> dict:
 def build() -> MnistRun:
     dark = frame("MNIST")
     run = MnistRun(MnistConfig(), load_mnist(), speed=4)
-    ui.context.client.on_disconnect(run.close)
+    bind_runs(run)
     canvas = np.zeros((CANVAS, CANVAS), dtype=np.uint8)
     st = SimpleNamespace(version=-1, dark=dark.value, drawing=False, last=None, canvas_dirty=False, drawn=False, worst_sig=None)
 
@@ -223,6 +224,6 @@ def build() -> MnistRun:
                 maps1.update_figure(charts.mosaic_figure(focus.hidden.reshape(1, 8, 16), 1, False, st.dark, 110))
                 maps2.set_visibility(False)
 
-    ui.timer(0.5, refresh)
+    ui.timer(refresh_seconds(0.5), refresh)
     ui.timer(0.08, refresh_pad)
     return run

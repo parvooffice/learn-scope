@@ -6,9 +6,10 @@ from nicegui import ui
 
 from ..config import DEFAULT_CONFIG
 from ..forward import forward_grid
+from ..limits import refresh_seconds
 from ..runner import Run
 from . import charts
-from .components import frame
+from .components import bind_runs, frame
 
 FEATURES = [
     ("Playground", "/playground", "Pick a dataset, build a network, press Play and watch the decision boundary, every weight, gradient and activation update live. Drag the timeline to rewind."),
@@ -23,7 +24,7 @@ FEATURES = [
 def build() -> None:
     dark = frame("Home")
     run = Run(DEFAULT_CONFIG, speed=4)
-    ui.context.client.on_disconnect(run.close)
+    bind_runs(run, autostart=True)
     st = {"dark": dark.value}
 
     with ui.column().classes("w-full max-w-[1200px] mx-auto p-4 gap-8"):
@@ -61,5 +62,4 @@ def build() -> None:
         if snap.step >= 2500 and run.running:  # converged: stop burning CPU
             run.pause()
 
-    ui.timer(0.4, refresh)
-    run.start()
+    ui.timer(refresh_seconds(0.4), refresh)

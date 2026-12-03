@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..limits import max_train_seconds
 from .data import MnistData, load_mnist
 from .layers import Adam, Conv2D, Dense, Flatten, Layer, MaxPool2, ReLU, softmax, softmax_cross_entropy
 
@@ -282,7 +283,11 @@ class MnistRun:
         return tr.step * tr.cfg.batch_size / (tr.train_ms / 1000) if tr.train_ms > 0 else 0.0
 
     def _loop(self) -> None:
+        deadline = time.monotonic() + max_train_seconds()
         while not self._stop.is_set():
+            if time.monotonic() >= deadline:
+                self._stop.set()
+                break
             t0 = time.perf_counter()
             try:
                 with self.lock:

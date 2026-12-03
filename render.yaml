@@ -1,0 +1,26 @@
+# Render Blueprint: https://render.com/deploy?repo=https://github.com/parvooffice/learn-scope
+services:
+  - type: web
+    name: learnscope
+    runtime: python
+    plan: free # 0.1 CPU, 512 MB; sleeps after 15 idle minutes, about a minute to wake
+    buildCommand: pip install .
+    startCommand: python -m learnscope
+    healthCheckPath: /about
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: HOST
+        value: 0.0.0.0
+      - key: FORWARDED_ALLOW_IPS # behind Render's proxy: lets share links come out as https
+        value: "*"
+      - key: OPENBLAS_NUM_THREADS # many BLAS threads on a fraction of a CPU only get in each other's way
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: LEARNSCOPE_MAX_TRAIN_SECONDS # a forgotten tab pauses itself
+        value: "180"
+      - key: LEARNSCOPE_UI_SLOWDOWN # redraw less often so training keeps some of the CPU
+        value: "3"
+      - key: LEARNSCOPE_SECRET
+        generateValue: true

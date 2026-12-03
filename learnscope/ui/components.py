@@ -47,6 +47,25 @@ def frame(title: str = "LearnScope", dark_default: bool = True) -> ui.dark_mode:
     return dark
 
 
+def bind_runs(*runs, autostart: bool = False) -> None:
+    """Tie background runs to this browser tab.
+
+    Closing is bound to *delete*, not disconnect: NiceGUI also deletes pages that never opened a websocket
+    (crawlers, health checks, link previews), which never "disconnect". For the same reason training only
+    starts once a real browser has connected.
+    """
+    client = ui.context.client
+    client.on_delete(lambda: [r.close() for r in runs])
+    if autostart:
+        pending = list(runs)
+
+        def start_once() -> None:  # on_connect also fires on reconnects: do not undo a user's pause
+            while pending:
+                pending.pop().start()
+
+        client.on_connect(start_once)
+
+
 def info_button(text: str, title: str = "What am I looking at?") -> None:
     """ⓘ button that opens a short plain-English explanation."""
     with ui.button(icon="info").props("flat round dense size=sm").classes("ls-muted").props(f'aria-label="{title}"'):

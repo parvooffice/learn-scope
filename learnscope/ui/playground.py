@@ -10,10 +10,12 @@ from nicegui import ui
 from ..config import DEFAULT_CONFIG, PlaygroundConfig, encode_config
 from ..forward import forward_grid
 from ..landscape import compute_landscape, flatten, project
+from ..limits import refresh_seconds
 from ..runner import Run
 from . import charts
 from .components import (
     Panel,
+    bind_runs,
     diagnosis_signature,
     doctor_cards,
     fmt_lr,
@@ -29,7 +31,7 @@ SPEEDS = {1: "1×", 4: "4×", 16: "16×", 64: "64×"}
 def build(cfg: PlaygroundConfig = DEFAULT_CONFIG, autoplay: bool = True) -> Run:
     dark = frame("Playground")
     run = Run(cfg, speed=4)
-    ui.context.client.on_disconnect(run.close)
+    bind_runs(run, autostart=autoplay)
     st = SimpleNamespace(version=-1, dark=dark.value, neuron=None, landscape=None, diag_sig=None, selected_index=-1, flash=None)
 
     def mark_dirty() -> None:
@@ -267,7 +269,5 @@ def build(cfg: PlaygroundConfig = DEFAULT_CONFIG, autoplay: bool = True) -> Run:
             land_plot.set_visibility(False)
             land_note.set_text("Press Compute (about a second) to slice the loss surface at the step you are viewing.")
 
-    ui.timer(0.25, refresh)
-    if autoplay:
-        run.start()
+    ui.timer(refresh_seconds(0.25), refresh)
     return run

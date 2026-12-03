@@ -37,7 +37,7 @@ Settings through environment variables: `PORT` (default 8080), `HOST` (default `
 network) and `LEARNSCOPE_SECRET` (session secret; random per start if unset).
 
 ```bash
-python -m pytest                # the whole test suite (114 tests, about 15 s)
+python -m pytest                # the whole test suite (116 tests, about 15 s)
 ```
 
 ### Docker
@@ -47,12 +47,18 @@ docker build -t learnscope .
 docker run -p 8080:8080 learnscope
 ```
 
-### Hosting
+### Hosting (Render, free)
 
-LearnScope is a stateful Python server (training runs on background threads), so it needs a host that runs a Python
-process, not a static-file host. Any of Render, Railway, Fly.io or a small VM works: start command `python -m learnscope`
-with `HOST=0.0.0.0` and `PORT` set by the platform (or use the Dockerfile). Every open browser tab runs its own
-training thread, so size the machine for the number of simultaneous viewers.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/parvooffice/learn-scope)
+
+LearnScope is a stateful Python server (training runs on background threads and the browser talks to it over a
+websocket), so it needs a host that keeps a Python process running, not a static-file or serverless host. The button
+above reads [render.yaml](render.yaml); sign in with GitHub and apply.
+
+The free plan is small (0.1 CPU, 512 MB) and sleeps after 15 idle minutes, so the first visit takes about a minute
+and training is much slower there than on a laptop. `render.yaml` therefore redraws less often and pauses each run
+after 3 minutes (press Play to continue). Both limits are environment variables and are off when running locally:
+`LEARNSCOPE_MAX_TRAIN_SECONDS`, `LEARNSCOPE_UI_SLOWDOWN`.
 
 ## Architecture in one picture
 
@@ -89,7 +95,7 @@ real behaviour of the model, not a bug, and exactly the kind of thing the Doctor
 
 ## Tests
 
-`python -m pytest` runs 114 tests:
+`python -m pytest` runs 116 tests:
 
 - the scalar autograd engine against analytic derivatives and central differences (< 1e-6);
 - the NumPy MLP gradients against finite differences, optimizers, activations and the engine's determinism;

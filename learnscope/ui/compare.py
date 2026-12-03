@@ -8,9 +8,10 @@ from nicegui import ui
 
 from ..config import DEFAULT_CONFIG, PlaygroundConfig, encode_config
 from ..forward import forward_grid
+from ..limits import refresh_seconds
 from ..runner import Run
 from . import charts
-from .components import Panel, frame, settings_panel, stat_tile
+from .components import Panel, bind_runs, frame, settings_panel, stat_tile
 
 DEFAULT_B = DEFAULT_CONFIG.with_(optimizer="sgd", lr=0.1)
 SPEEDS = {1: "1×", 4: "4×", 16: "16×"}
@@ -32,7 +33,7 @@ def verdict(a: Run, b: Run) -> str:
 def build(cfg_a: PlaygroundConfig | None = None, cfg_b: PlaygroundConfig | None = None) -> tuple[Run, Run]:
     dark = frame("Compare")
     a, b = Run(cfg_a or DEFAULT_CONFIG, speed=4), Run(cfg_b or DEFAULT_B, speed=4)
-    ui.context.client.on_disconnect(lambda: (a.close(), b.close()))
+    bind_runs(a, b)
     st = SimpleNamespace(dark=dark.value, ver=(-1, -1))
 
     def shared_data(**patch) -> None:
@@ -124,5 +125,5 @@ def build(cfg_a: PlaygroundConfig | None = None, cfg_b: PlaygroundConfig | None 
         acc_plot.update_figure(charts.compare_figure(series_a, series_b, "acc", st.dark))
         verdict_label.set_text(verdict(a, b))
 
-    ui.timer(0.3, refresh)
+    ui.timer(refresh_seconds(0.3), refresh)
     return a, b
